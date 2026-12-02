@@ -20,15 +20,32 @@ resource "azurerm_storage_container" "container" {
 resource "azurerm_storage_account" "storage_account" {
   count = var.storage_account.preexisting_name == null ? 1 : 0
 
-  name                     = coalesce(var.storage_account.name, replace(var.name, "-", ""))
-  resource_group_name      = var.resource_group_name
-  location                 = var.location
-  account_tier             = var.storage_account.tier
-  account_replication_type = var.storage_account.replication_type
-  account_kind             = var.storage_account.kind
-  access_tier              = var.storage_account.access_tier
-  is_hns_enabled           = var.storage_account.is_hns_enabled
-  min_tls_version          = var.storage_account.min_tls_version
+  name                       = coalesce(var.storage_account.name, replace(var.name, "-", ""))
+  resource_group_name        = var.resource_group_name
+  location                   = var.location
+  account_tier               = var.storage_account.tier
+  account_replication_type   = var.storage_account.replication_type
+  account_kind               = var.storage_account.kind
+  access_tier                = var.storage_account.access_tier
+  is_hns_enabled             = var.storage_account.is_hns_enabled
+  https_traffic_only_enabled = true
+  min_tls_version            = var.storage_account.min_tls_version
+
+  dynamic "identity" {
+    for_each = var.storage_account.customer_managed_key[*]
+    content {
+      type         = "UserAssigned"
+      identity_ids = [identity.value.user_assigned_identity_id]
+    }
+  }
+
+  dynamic "customer_managed_key" {
+    for_each = var.storage_account.customer_managed_key[*]
+    content {
+      key_vault_key_id          = customer_managed_key.value.key_vault_key_id
+      user_assigned_identity_id = customer_managed_key.value.user_assigned_identity_id
+    }
+  }
 
   tags = var.tags
 }

@@ -42,6 +42,10 @@ variable "storage_account" {
     access_tier                     = optional(string, "Hot")
     is_hns_enabled                  = optional(bool, false)
     min_tls_version                 = optional(string, "TLS1_2")
+    customer_managed_key = optional(object({
+      key_vault_key_id          = string
+      user_assigned_identity_id = string
+    }))
     cors_rules = optional(list(object({
       allowed_headers    = list(string)
       allowed_methods    = list(string)
@@ -51,6 +55,11 @@ variable "storage_account" {
     })), null)
   })
   default = {}
+
+  validation {
+    condition     = var.storage_account.preexisting_name == null || var.storage_account.customer_managed_key == null
+    error_message = "Configure the customer-managed key on the existing storage account when using preexisting_name."
+  }
 }
 
 variable "enable_static_website" {

@@ -2068,9 +2068,21 @@ module "storage_container" {
 | storage_account.access_tier                     | string       | Access tier for the storage account (Hot or Cool)                            | no       | `"Hot"`        |
 | storage_account.is_hns_enabled                  | bool         | Enable hierarchical namespace (required for Data Lake Gen2)                  | no       | `false`        |
 | storage_account.min_tls_version                 | string       | Minimum TLS version                                                          | no       | `"TLS1_2"`     |
+| storage_account.customer_managed_key            | object       | Key and user-assigned identity for a module-managed account                  | no       | `null`         |
 | storage_account.cors_rules                      | list(object) | List of CORS rules for the storage account                                   | no       | `null`         |
 | enable_static_website                           | bool         | Enable or disable the static website feature for the storage account         | no       | `false`        |
 | tags                                            | map(string)  | Tags for the resources                                                       | no       | `{}`           |
+
+To encrypt a new account with a customer-managed key, add this object inside `storage_account`:
+
+```hcl
+customer_managed_key = {
+  key_vault_key_id          = azurerm_key_vault_key.storage.versionless_id
+  user_assigned_identity_id = azurerm_user_assigned_identity.storage.id
+}
+```
+
+Grant the identity the `Key Vault Crypto Service Encryption User` role before creating the account. If the caller creates the role assignment in the same Terraform run, add the assignment to the module's `depends_on`. A versionless key ID lets Azure pick up new key versions automatically. For a container in an existing account, configure encryption on that account and omit `customer_managed_key` here.
 
 ##### Outputs
 
