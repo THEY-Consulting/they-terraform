@@ -24,6 +24,20 @@ variable "container_access_type" {
   }
 }
 
+variable "delete_previous_versions_after_days" {
+  description = "Delete previous blob versions in this container when their age in days exceeds this value. Applies to module-managed storage accounts."
+  type        = number
+  default     = null
+
+  validation {
+    condition = var.delete_previous_versions_after_days == null ? true : (
+      floor(var.delete_previous_versions_after_days) == var.delete_previous_versions_after_days &&
+      var.delete_previous_versions_after_days >= 0 && var.delete_previous_versions_after_days <= 99999
+    )
+    error_message = "Use a whole number from 0 to 99999, or null to disable cleanup."
+  }
+}
+
 variable "metadata" {
   description = "A mapping of metadata to assign to the storage container."
   type        = map(string)

@@ -2072,6 +2072,7 @@ module "storage_container" {
 | storage_account.allow_nested_items_to_be_public | bool         | Allow containers in a module-created account to opt into anonymous access    | no       | `true`         |
 | storage_account.shared_access_key_enabled       | bool         | Allow requests authenticated with storage account keys                       | no       | `true`         |
 | storage_account.blob_properties.versioning_enabled | bool      | Keep previous versions of blobs                                              | no       | `false`        |
+| delete_previous_versions_after_days | number | Delete previous block and append blob versions in this container once their age exceeds this many days | no | `null` (disabled) |
 | storage_account.blob_properties.delete_retention_policy.days | number | Keep deleted blobs for 1–365 days | no | Policy omitted by default, 7 days for an empty policy |
 | storage_account.blob_properties.container_delete_retention_policy.days | number | Keep deleted containers for 1–365 days | no | Policy omitted by default, 7 days for an empty policy |
 | storage_account.customer_managed_key            | object       | Key and user-assigned identity for a module-managed account                  | no       | `null`         |
@@ -2080,6 +2081,8 @@ module "storage_container" {
 | tags                                            | map(string)  | Tags for the resources                                                       | no       | `{}`           |
 
 For AzureRM operations that access blob data with shared keys disabled, configure `storage_use_azuread = true` on the caller's AzureRM provider and grant its identity the required blob data permissions.
+
+For example, set `delete_previous_versions_after_days = 90` on the module to expire previous versions older than 90 days from creation. The rule keeps the current version. If blob soft delete is enabled, its recovery period starts when the lifecycle rule deletes a version. Azure stores lifecycle rules in one policy per account. Use this option when this module owns that policy. For a preexisting account, add the container rule to the account owner's policy.
 
 To encrypt a new account with a customer-managed key, add this object inside `storage_account`:
 

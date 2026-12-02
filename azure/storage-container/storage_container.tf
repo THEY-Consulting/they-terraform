@@ -73,6 +73,33 @@ resource "azurerm_storage_account" "storage_account" {
   tags = var.tags
 }
 
+resource "azurerm_storage_management_policy" "previous_versions" {
+  count = var.delete_previous_versions_after_days == null ? 0 : 1
+
+  storage_account_id = local.storage_account_id
+
+  rule {
+    name    = "deletePreviousVersions"
+    enabled = true
+    filters {
+      blob_types   = ["blockBlob", "appendBlob"]
+      prefix_match = ["${azurerm_storage_container.container.name}/"]
+    }
+    actions {
+      version {
+        delete_after_days_since_creation = var.delete_previous_versions_after_days
+      }
+    }
+  }
+
+  lifecycle {
+    precondition {
+      condition     = var.storage_account.preexisting_name == null
+      error_message = "For an existing storage account, add the previous-version rule to its account-wide lifecycle policy."
+    }
+  }
+}
+
 resource "azurerm_storage_account_static_website" "static_website" {
   count = var.enable_static_website && var.storage_account.preexisting_name == null ? 1 : 0
 
