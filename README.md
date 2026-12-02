@@ -2068,9 +2068,32 @@ module "storage_container" {
 | storage_account.access_tier                     | string       | Access tier for the storage account (Hot or Cool)                            | no       | `"Hot"`        |
 | storage_account.is_hns_enabled                  | bool         | Enable hierarchical namespace (required for Data Lake Gen2)                  | no       | `false`        |
 | storage_account.min_tls_version                 | string       | Minimum TLS version                                                          | no       | `"TLS1_2"`     |
+| storage_account.https_traffic_only_enabled      | bool         | Require HTTPS for accounts created by the module                             | no       | `true`         |
+| storage_account.allow_nested_items_to_be_public | bool         | Allow containers in a module-created account to opt into anonymous access    | no       | `true`         |
+| storage_account.shared_access_key_enabled       | bool         | Allow requests authenticated with storage account keys                       | no       | `true`         |
+| storage_account.blob_properties.versioning_enabled | bool      | Keep previous versions of blobs                                              | no       | `false`        |
+| delete_previous_versions_after_days | number | Delete previous block and append blob versions in this container once their age exceeds this many days | no | `null` (disabled) |
+| storage_account.blob_properties.delete_retention_policy.days | number | Keep deleted blobs for 1–365 days | no | Policy omitted by default, 7 days for an empty policy |
+| storage_account.blob_properties.container_delete_retention_policy.days | number | Keep deleted containers for 1–365 days | no | Policy omitted by default, 7 days for an empty policy |
+| storage_account.customer_managed_key            | object       | Key and user-assigned identity for a module-managed account                  | no       | `null`         |
 | storage_account.cors_rules                      | list(object) | List of CORS rules for the storage account                                   | no       | `null`         |
 | enable_static_website                           | bool         | Enable or disable the static website feature for the storage account         | no       | `false`        |
 | tags                                            | map(string)  | Tags for the resources                                                       | no       | `{}`           |
+
+For AzureRM operations that access blob data with shared keys disabled, configure `storage_use_azuread = true` on the caller's AzureRM provider and grant its identity the required blob data permissions.
+
+For example, set `delete_previous_versions_after_days = 90` on the module to expire previous versions older than 90 days from creation. The rule keeps the current version. If blob soft delete is enabled, its recovery period starts when the lifecycle rule deletes a version. Azure stores lifecycle rules in one policy per account. Use this option when this module owns that policy. For a preexisting account, add the container rule to the account owner's policy.
+
+To encrypt a new account with a customer-managed key, add this object inside `storage_account`:
+
+```hcl
+customer_managed_key = {
+  key_vault_key_id          = azurerm_key_vault_key.storage.versionless_id
+  user_assigned_identity_id = azurerm_user_assigned_identity.storage.id
+}
+```
+
+Grant the identity the `Key Vault Crypto Service Encryption User` role before creating the account. If the caller creates the role assignment in the same Terraform run, add the assignment to the module's `depends_on`. A versionless key ID lets Azure pick up new key versions automatically. For a container in an existing account, configure encryption on that account and omit `customer_managed_key` here.
 
 ##### Outputs
 
