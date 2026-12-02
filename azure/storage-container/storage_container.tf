@@ -30,7 +30,29 @@ resource "azurerm_storage_account" "storage_account" {
   is_hns_enabled                  = var.storage_account.is_hns_enabled
   https_traffic_only_enabled      = var.storage_account.https_traffic_only_enabled
   allow_nested_items_to_be_public = var.storage_account.allow_nested_items_to_be_public
+  shared_access_key_enabled       = var.storage_account.shared_access_key_enabled
   min_tls_version                 = var.storage_account.min_tls_version
+
+  dynamic "blob_properties" {
+    for_each = var.storage_account.blob_properties[*]
+    content {
+      versioning_enabled = blob_properties.value.versioning_enabled
+
+      dynamic "delete_retention_policy" {
+        for_each = blob_properties.value.delete_retention_policy[*]
+        content {
+          days = delete_retention_policy.value.days
+        }
+      }
+
+      dynamic "container_delete_retention_policy" {
+        for_each = blob_properties.value.container_delete_retention_policy[*]
+        content {
+          days = container_delete_retention_policy.value.days
+        }
+      }
+    }
+  }
 
   dynamic "identity" {
     for_each = var.storage_account.customer_managed_key[*]

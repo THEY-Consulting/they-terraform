@@ -2070,10 +2070,16 @@ module "storage_container" {
 | storage_account.min_tls_version                 | string       | Minimum TLS version                                                          | no       | `"TLS1_2"`     |
 | storage_account.https_traffic_only_enabled      | bool         | Require HTTPS for accounts created by the module                             | no       | `true`         |
 | storage_account.allow_nested_items_to_be_public | bool         | Allow containers in a module-created account to opt into anonymous access    | no       | `true`         |
+| storage_account.shared_access_key_enabled       | bool         | Allow requests authenticated with storage account keys                       | no       | `true`         |
+| storage_account.blob_properties.versioning_enabled | bool      | Keep previous versions of blobs                                              | no       | `false`        |
+| storage_account.blob_properties.delete_retention_policy.days | number | Keep deleted blobs for 1–365 days | no | Policy omitted by default, 7 days for an empty policy |
+| storage_account.blob_properties.container_delete_retention_policy.days | number | Keep deleted containers for 1–365 days | no | Policy omitted by default, 7 days for an empty policy |
 | storage_account.customer_managed_key            | object       | Key and user-assigned identity for a module-managed account                  | no       | `null`         |
 | storage_account.cors_rules                      | list(object) | List of CORS rules for the storage account                                   | no       | `null`         |
 | enable_static_website                           | bool         | Enable or disable the static website feature for the storage account         | no       | `false`        |
 | tags                                            | map(string)  | Tags for the resources                                                       | no       | `{}`           |
+
+For AzureRM operations that access blob data with shared keys disabled, configure `storage_use_azuread = true` on the caller's AzureRM provider and grant its identity the required blob data permissions.
 
 To encrypt a new account with a customer-managed key, add this object inside `storage_account`:
 

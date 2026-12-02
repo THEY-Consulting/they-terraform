@@ -43,7 +43,17 @@ variable "storage_account" {
     is_hns_enabled                  = optional(bool, false)
     https_traffic_only_enabled      = optional(bool, true)
     allow_nested_items_to_be_public = optional(bool, true)
+    shared_access_key_enabled       = optional(bool, true)
     min_tls_version                 = optional(string, "TLS1_2")
+    blob_properties = optional(object({
+      versioning_enabled = optional(bool)
+      delete_retention_policy = optional(object({
+        days = optional(number, 7)
+      }))
+      container_delete_retention_policy = optional(object({
+        days = optional(number, 7)
+      }))
+    }))
     customer_managed_key = optional(object({
       key_vault_key_id          = string
       user_assigned_identity_id = string
