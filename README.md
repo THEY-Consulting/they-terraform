@@ -2068,6 +2068,7 @@ module "storage_container" {
 | storage_account.access_tier                     | string       | Access tier for the storage account (Hot or Cool)                            | no       | `"Hot"`        |
 | storage_account.is_hns_enabled                  | bool         | Enable hierarchical namespace (required for Data Lake Gen2)                  | no       | `false`        |
 | storage_account.min_tls_version                 | string       | Minimum TLS version                                                          | no       | `"TLS1_2"`     |
+| storage_account.https_traffic_only_enabled      | bool         | Require HTTPS for accounts created by the module                             | no       | `true`         |
 | storage_account.customer_managed_key            | object       | Key and user-assigned identity for a module-managed account                  | no       | `null`         |
 | storage_account.cors_rules                      | list(object) | List of CORS rules for the storage account                                   | no       | `null`         |
 | enable_static_website                           | bool         | Enable or disable the static website feature for the storage account         | no       | `false`        |
