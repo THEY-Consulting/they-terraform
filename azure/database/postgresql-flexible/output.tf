@@ -1,7 +1,7 @@
 output "db_connection_string" {
-  description = "Connection String that can be used to connect to the instance. If you use psql you could just run `psql 'connectionStringHere'` after replacing the password stub with the actual password"
+  description = "PostgreSQL URI with a password placeholder, or null when password authentication is disabled."
   # https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNSTRING-URIS
-  value = "postgres://${azurerm_postgresql_flexible_server.main.administrator_login}:ReplaceThisWithThePassword@${azurerm_postgresql_flexible_server.main.fqdn}:5432/${var.database_name != null ? var.database_name : "postgres"}"
+  value = var.password_auth_enabled ? "postgres://${azurerm_postgresql_flexible_server.main.administrator_login}:ReplaceThisWithThePassword@${azurerm_postgresql_flexible_server.main.fqdn}:5432/${var.database_name != null ? var.database_name : "postgres"}" : null
 }
 
 output "server_id" {
@@ -15,8 +15,8 @@ output "server_fqdn" {
 }
 
 output "admin_username" {
-  description = "Administrator username"
-  value       = azurerm_postgresql_flexible_server.main.administrator_login
+  description = "Local administrator username, or null when password authentication is disabled."
+  value       = var.password_auth_enabled ? azurerm_postgresql_flexible_server.main.administrator_login : null
 }
 
 output "backup_integrity_job_id" {

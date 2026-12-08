@@ -21,17 +21,48 @@ variable "enable_public_network_access" {
   default     = true
 }
 
+variable "active_directory_auth_enabled" {
+  description = "Enable Microsoft Entra authentication in the Azure provider's tenant."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
+variable "password_auth_enabled" {
+  description = "Enable PostgreSQL password authentication."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
 variable "admin_username" {
-  description = "Administrator username"
+  description = "Local administrator username when password authentication is enabled."
   type        = string
   default     = "psql"
 }
 
 variable "admin_password" {
-  description = "Administrator password"
+  description = "Local administrator password, required when password authentication is enabled."
   type        = string
   sensitive   = true
+  default     = null
+}
 
+variable "customer_managed_key" {
+  description = "Key Vault key and user-assigned managed identity for server encryption. Grant the identity key access before creating the server."
+  type = object({
+    key_vault_key_id          = string
+    user_assigned_identity_id = string
+  })
+  default = null
+
+  validation {
+    condition = var.customer_managed_key == null ? true : (
+      try(trimspace(var.customer_managed_key.key_vault_key_id), "") != "" &&
+      try(trimspace(var.customer_managed_key.user_assigned_identity_id), "") != ""
+    )
+    error_message = "Supply both key_vault_key_id and user_assigned_identity_id for customer-managed encryption."
+  }
 }
 
 variable "sku_name" {

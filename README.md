@@ -1355,6 +1355,10 @@ module "postgresql_flexible_server" {
 }
 ```
 
+For Microsoft Entra-only sign-in, set `active_directory_auth_enabled = true` and `password_auth_enabled = false` and omit both local credentials. Assign an Entra administrator in the calling project. The [Entra example](examples/azure/postgresql_flexible_server_entra/) assigns the signed-in user and shows how to verify sign-in with `psql`.
+
+For customer-managed encryption, pass `customer_managed_key` with `key_vault_key_id` and `user_assigned_identity_id` at server creation. Grant the identity access to the key before creating the server. Azure backup retention is controlled by `backup_retention_days`. The optional backup integrity job requires password authentication and service-managed encryption.
+
 To enable automatic backup integrity checks, add:
 
 ```hcl
@@ -1419,8 +1423,11 @@ backup_integrity_schedule = {
 | location                                    | string       | The Azure region where the resources should be created                                  | yes      |                                                                                                              |
 | resource_group_name                         | string       | The name of the resource group in which to create the resources                         | yes      |                                                                                                              |
 | server_name                                 | string       | The database server                                                                     | yes      |                                                                                                              |
-| admin_username                              | string       | Administrator username                                                                  | yes      | `psql`                                                                                                       |
-| admin_password                              | string       | Administrator password                                                                  | yes      |                                                                                                              |
+| active_directory_auth_enabled | bool | Enable Microsoft Entra authentication in the provider tenant | no | `false` |
+| password_auth_enabled | bool | Enable PostgreSQL password authentication | no | `true` |
+| admin_username | string | Local administrator for password authentication | no | `psql` |
+| admin_password | string | Local administrator password | when password authentication is enabled | `null` |
+| customer_managed_key | object | Key Vault key ID and user-assigned managed identity resource ID | no | `null` |
 | enable_public_network_access                | bool         | Enable public network access for the PostgreSQL server                                  | no       | `true`                                                                                                       |
 | allow_azure_services                        | bool         | Allow Azure services to access the PostgreSQL server                                    | no       | `true`                                                                                                       |
 | allow_all                                   | bool         | Allow all IP addresses to access the PostgreSQL server                                  | no       | `false`                                                                                                      |
@@ -1466,10 +1473,10 @@ backup_integrity_schedule = {
 
 | Output               | Type   | Description                                                                  |
 | -------------------- | ------ | ---------------------------------------------------------------------------- |
-| db_connection_string | string | Connection String that can be used to connect to created/updated db instance |
+| db_connection_string | string | URI with a password placeholder, or null for Entra-only sign-in |
 | server_id            | string | Id of the server                                                             |
-| server_fqdn          | string | Administrator login name                                                     |
-| admin_username       | string | Domain name of the server                                                    |
+| server_fqdn | string | Fully qualified domain name of the server |
+| admin_username | string | Local administrator username, or null for Entra-only sign-in |
 
 #### VM
 
