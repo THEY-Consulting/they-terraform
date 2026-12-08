@@ -1016,9 +1016,20 @@ module "setup_tfstate" {
 
 ##### Inputs
 
-| Variable | Type   | Description                                                     | Required | Default |
-| -------- | ------ | --------------------------------------------------------------- | -------- | ------- |
-| name     | string | Name of the app, used for the s3 bucket and dynamoDB table name | yes      |         |
+| Variable                     | Type   | Description                                              | Required | Default |
+| ---------------------------- | ------ | -------------------------------------------------------- | -------- | ------- |
+| name                         | string | Name used for the S3 bucket and optional DynamoDB table | yes      |         |
+| create_dynamodb_lock_table   | bool   | Create the DynamoDB state lock table                    | no       | `true`  |
+
+For a new state backend using Terraform 1.11 or newer, set
+`create_dynamodb_lock_table = false` in the module call and
+`use_lockfile = true` in the consuming stack's S3 backend. The backend
+setting is separate from this module. Grant the pipeline access to its state
+object and `.tflock` object.
+
+Existing callers keep their DynamoDB table by default. Do not disable the
+table for an existing backend until all clients have migrated off DynamoDB
+locking.
 
 ##### Outputs
 
