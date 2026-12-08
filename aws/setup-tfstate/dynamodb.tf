@@ -1,4 +1,6 @@
 resource "aws_dynamodb_table" "tfstate_lock" {
+  count = var.create_dynamodb_lock_table ? 1 : 0
+
   name           = "${var.name}-tfstate-lock"
   read_capacity  = 1
   write_capacity = 1
@@ -12,4 +14,9 @@ resource "aws_dynamodb_table" "tfstate_lock" {
     name = "LockID"
     type = "S"
   }
+}
+
+moved {
+  from = aws_dynamodb_table.tfstate_lock
+  to   = aws_dynamodb_table.tfstate_lock[0]
 }
