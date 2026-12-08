@@ -134,6 +134,11 @@ resource "terraform_data" "backup_integrity_configuration" {
 
   lifecycle {
     precondition {
+      condition     = var.password_auth_enabled && var.customer_managed_key == null
+      error_message = "The backup integrity job needs password authentication for its SQL checks and uses a restore request that only supports service-managed encryption."
+    }
+
+    precondition {
       condition = (
         try(trimspace(var.backup_integrity_name), "") != "" &&
         var.backup_integrity_container_image != null &&

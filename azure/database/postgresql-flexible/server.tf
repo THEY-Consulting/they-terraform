@@ -3,8 +3,30 @@ resource "azurerm_postgresql_flexible_server" "main" {
   resource_group_name    = var.resource_group_name
   location               = var.location
   version                = var.postgres_version
-  administrator_login    = var.admin_username
-  administrator_password = var.admin_password
+  administrator_login    = var.password_auth_enabled ? var.admin_username : null
+  administrator_password = var.password_auth_enabled ? var.admin_password : null
+
+  authentication {
+    active_directory_auth_enabled = var.active_directory_auth_enabled
+    password_auth_enabled         = var.password_auth_enabled
+    tenant_id                     = var.active_directory_auth_enabled ? data.azurerm_client_config.current.tenant_id : null
+  }
+
+  dynamic "identity" {
+    for_each = var.customer_managed_key[*]
+    content {
+      type         = "UserAssigned"
+      identity_ids = [identity.value.user_assigned_identity_id]
+    }
+  }
+
+  dynamic "customer_managed_key" {
+    for_each = var.customer_managed_key[*]
+    content {
+      key_vault_key_id                  = customer_managed_key.value.key_vault_key_id
+      primary_user_assigned_identity_id = customer_managed_key.value.user_assigned_identity_id
+    }
+  }
 
   sku_name          = var.sku_name
   storage_mb        = var.storage_mb
@@ -34,6 +56,16 @@ resource "azurerm_postgresql_flexible_server" "main" {
   public_network_access_enabled = var.enable_public_network_access
 
   lifecycle {
+    precondition {
+      condition     = var.active_directory_auth_enabled || var.password_auth_enabled
+      error_message = "Enable Microsoft Entra authentication, password authentication, or both."
+    }
+
+    precondition {
+      condition     = !var.password_auth_enabled || (var.admin_username != null && var.admin_password != null)
+      error_message = "Password authentication requires admin_username and admin_password."
+    }
+
     ignore_changes = [
       version,
       zone,
