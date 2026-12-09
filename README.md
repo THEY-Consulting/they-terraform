@@ -1439,6 +1439,7 @@ backup_integrity_schedule = {
 | admin_username | string | Local administrator for password authentication | no | `psql` |
 | admin_password | string | Local administrator password | when password authentication is enabled | `null` |
 | customer_managed_key | object | Key Vault key ID and user-assigned managed identity resource ID | no | `null` |
+| defender_enabled | bool | Set to `true` to enable Microsoft Defender on this server or `false` to disable it. Omit or set to `null` to leave the current setting in place. Enabling Defender can incur charges. | no | `null` |
 | enable_public_network_access                | bool         | Enable public network access for the PostgreSQL server                                  | no       | `true`                                                                                                       |
 | allow_azure_services                        | bool         | Allow Azure services to access the PostgreSQL server                                    | no       | `true`                                                                                                       |
 | allow_all                                   | bool         | Allow all IP addresses to access the PostgreSQL server                                  | no       | `false`                                                                                                      |
