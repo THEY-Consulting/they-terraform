@@ -21,6 +21,12 @@ variable "enable_public_network_access" {
   default     = true
 }
 
+variable "defender_enabled" {
+  description = "Enable or disable Microsoft Defender for this PostgreSQL server. Leave null to keep its current setting. Enabling Defender can incur charges."
+  type        = bool
+  default     = null
+}
+
 variable "active_directory_auth_enabled" {
   description = "Enable Microsoft Entra authentication in the Azure provider's tenant."
   type        = bool
