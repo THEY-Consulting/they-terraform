@@ -1,3 +1,8 @@
+locals {
+  vm_id       = var.vm_os == "windows" ? azurerm_windows_virtual_machine.main[0].id : azurerm_linux_virtual_machine.main[0].id
+  vm_identity = var.vm_os == "windows" ? azurerm_windows_virtual_machine.main[0].identity : azurerm_linux_virtual_machine.main[0].identity
+}
+
 output "public_ip" {
   value = var.existing_public_ip != null ? var.existing_public_ip.ip_address : (var.public_ip ? azurerm_public_ip.pip[0].ip_address : null)
 }
@@ -19,7 +24,17 @@ output "vm_username" {
 }
 
 output "vm_id" {
-  value = azurerm_linux_virtual_machine.main[0].id
+  value = local.vm_id
+}
+
+output "identity_principal_id" {
+  description = "Principal ID of the VM's system-assigned managed identity, or null when disabled."
+  value       = one(local.vm_identity[*].principal_id)
+}
+
+output "log_analytics_workspace_id" {
+  description = "Resource ID of the Log Analytics workspace used for VM diagnostics."
+  value       = azurerm_log_analytics_workspace.analytics_workspace.id
 }
 
 output "nsg_name" {

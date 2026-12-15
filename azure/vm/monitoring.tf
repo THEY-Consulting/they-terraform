@@ -34,12 +34,10 @@ resource "azurerm_log_analytics_solution" "container_insights" {
 
 resource "azurerm_monitor_diagnostic_setting" "vm_diagnostics" {
   name                       = "diag-${local.name}"
-  target_resource_id         = azurerm_linux_virtual_machine.main[0].id
+  target_resource_id         = local.vm_id
   log_analytics_workspace_id = azurerm_log_analytics_workspace.analytics_workspace.id
 
   enabled_metric {
     category = "AllMetrics"
   }
-
-  depends_on = [azurerm_linux_virtual_machine.main]
 }

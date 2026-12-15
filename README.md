@@ -1492,6 +1492,9 @@ backup_integrity_schedule = {
 
 #### VM
 
+This module requires AzureRM below 5.0. Version 5 changed the subnet service
+endpoint syntax. The VM example uses AzureRM 4.x.
+
 ```hcl
 module "vm" {
   source = "github.com/THEY-Consulting/they-terraform//azure/vm"
@@ -1542,6 +1545,19 @@ module "vm" {
 }
 ```
 
+The VM can use a managed identity for authentication and a subnet service
+endpoint for network access. Enable either option independently or combine
+them for a service such as Key Vault.
+
+```hcl
+assign_system_identity   = true
+subnet_service_endpoints = ["Microsoft.KeyVault"]
+```
+
+Use `module.vm.identity_principal_id` for the role assignment on the target
+resource and `module.vm.subnet_id` for its network rules. The caller manages
+both permissions and firewall rules.
+
 ##### Inputs
 
 | Variable                              | Type         | Description                                                                                      | Required | Default                                                                                |
@@ -1550,6 +1566,7 @@ module "vm" {
 | resource_group_name                   | string       | The name of the resource group in which to create the resources                                  | yes      |                                                                                        |
 | vm_hostname                           | string       | Hostname of the vm                                                                               | no       | `var.name`                                                                             |
 | vm_os                                 | string       | The OS to use for the VM. Valid values are 'linux' or 'windows'                                  | no       | `"linux"`                                                                              |
+| assign_system_identity                | bool         | Enable a system-assigned managed identity on the VM                                              | no       | `false`                                                                                |
 | vm_size                               | string       | The size of the VM to create                                                                     | no       | `"Standard_B2s"`                                                                       |
 | vm_username                           | string       | The username for the VM admin user                                                               | no       | `"they"`                                                                               |
 | vm_password                           | string       | The password of the VM admin user                                                                | yes      |                                                                                        |
@@ -1568,6 +1585,7 @@ module "vm" {
 | network.preexisting_name              | string       | Name of an existing network that should be used, if this is `null` a new network will be created | no       | `null`                                                                                 |
 | network.address_space                 | list(string) | List of address spaces for the network, ignored if `preexisting_name` is not `null`              | no       | `["10.0.0.0/16"]`                                                                      |
 | subnet_address_prefix                 | string       | The address prefix to use for the subnet                                                         | no       | `"10.0.0.0/24"`                                                                        |
+| subnet_service_endpoints              | set(string)  | Azure service endpoints to enable on the VM subnet                                               | no       | `[]`                                                                                   |
 | routes                                | list(object) | The routes to use for the VM                                                                     | no       | `[{ name = "all_traffic", address_prefix = "0.0.0.0/0", next_hop_type = "Internet" }]` |
 | routes.name                           | string       | Name of the route                                                                                | yes      |                                                                                        |
 | routes.address_prefix                 | string       | Address prefix of the route                                                                      | yes      |                                                                                        |
@@ -1597,6 +1615,8 @@ module "vm" {
 | network_security_group_id | string | Id of the network security group   |
 | vm_username               | string | Admin username                     |
 | vm_id                     | string | Id of the VM                       |
+| identity_principal_id     | string | Identity principal ID or `null`    |
+| log_analytics_workspace_id | string | Log Analytics workspace ID        |
 | nsg_name                  | string | Name of the network security group |
 
 #### Container Instances

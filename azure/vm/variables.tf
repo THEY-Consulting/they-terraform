@@ -44,6 +44,13 @@ variable "vm_public_ssh_key" {
   default     = null
 }
 
+variable "assign_system_identity" {
+  description = "Enable a system-assigned managed identity on the VM."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "custom_data" {
   description = "The custom data to setup the VM."
   type        = string
@@ -79,6 +86,12 @@ variable "subnet_address_prefix" {
   description = "The address prefix to use for the subnet."
   type        = string
   default     = "10.0.0.0/24"
+}
+
+variable "subnet_service_endpoints" {
+  description = "Azure service endpoints to enable on the VM subnet, such as Microsoft.KeyVault."
+  type        = set(string)
+  default     = []
 }
 
 variable "routes" {
