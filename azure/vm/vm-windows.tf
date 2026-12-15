@@ -13,6 +13,13 @@ resource "azurerm_windows_virtual_machine" "main" {
   ]
   custom_data = var.custom_data
 
+  dynamic "identity" {
+    for_each = var.assign_system_identity ? [1] : []
+    content {
+      type = "SystemAssigned"
+    }
+  }
+
   os_disk {
     caching              = "ReadWrite"
     storage_account_type = "Standard_LRS"

@@ -18,6 +18,13 @@ resource "azurerm_linux_virtual_machine" "main" {
     public_key = var.vm_public_ssh_key
   }
 
+  dynamic "identity" {
+    for_each = var.assign_system_identity ? [1] : []
+    content {
+      type = "SystemAssigned"
+    }
+  }
+
   os_disk {
     caching              = "ReadWrite"
     storage_account_type = "Standard_LRS"

@@ -19,6 +19,7 @@ resource "azurerm_subnet" "internal" {
   resource_group_name  = data.azurerm_resource_group.main.name
   virtual_network_name = data.azurerm_virtual_network.main.name
   address_prefixes     = [var.subnet_address_prefix]
+  service_endpoints    = var.subnet_service_endpoints
 }
 
 resource "azurerm_route_table" "main" {
