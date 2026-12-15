@@ -1492,6 +1492,9 @@ backup_integrity_schedule = {
 
 #### VM
 
+This module requires AzureRM below 5.0. Version 5 changed the subnet service
+endpoint syntax. The VM example uses AzureRM 4.x.
+
 ```hcl
 module "vm" {
   source = "github.com/THEY-Consulting/they-terraform//azure/vm"
